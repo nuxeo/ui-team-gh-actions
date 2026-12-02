@@ -23,7 +23,7 @@ import { DEFAULT_CONFIG, loadConfig } from '../lib/config.mjs';
 import { validatePlan } from '../lib/plan-validator.mjs';
 import { OWNED_LABEL, OWNERSHIP_PROPERTY, blockerRecheck, fingerprint, reconcile } from '../lib/reconcile.mjs';
 import { runReport, teamsCard } from '../lib/render.mjs';
-import { request } from '../lib/util.mjs';
+import { RequestError, request } from '../lib/util.mjs';
 import {
   CARD_PROPERTY,
   ControlState,
@@ -702,6 +702,37 @@ test('only confirmed closures count as cleared alerts', async () => {
     cleared.map((item) => item.id),
     [`${WEB}#1`, `${WEB}#3`, `${WEB}#4`],
   );
+});
+
+test('a withdrawn advisory (HTTP 410) closes its alert as withdrawn; other lookup errors stay warnings', async () => {
+  const github = {
+    async alert(repository, number) {
+      if (number === 2) {
+        throw new RequestError('GitHub', 'GET', 410, `${repository} alert lookup`);
+      }
+      if (number === 3) {
+        throw new RequestError('GitHub', 'GET', 500, `${repository} alert lookup`);
+      }
+      return { state: 'fixed' };
+    },
+  };
+  const owned = [1, 2, 3].map((number) => {
+    return { id: `${WEB}#${number}`, tickets: ['APP-1'] };
+  });
+  const warnings = [];
+  const cleared = await clearedAlerts(github, owned, warnings);
+  assert.deepEqual(
+    cleared.map((item) => [item.id, item.state]),
+    [
+      [`${WEB}#1`, 'fixed'],
+      [`${WEB}#2`, 'withdrawn'],
+    ],
+  );
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], new RegExp(`${WEB}#3 unavailable: .*HTTP 500`));
+  // Recorded like any closure, so the next run does not look it up or report it again.
+  const again = await clearedAlerts(github, owned.slice(1, 2), [], (id) => id === `${WEB}#2`);
+  assert.deepEqual(again, []);
 });
 
 test('a change whose journal entry cannot be saved stops further writes and is never replayed', async () => {
