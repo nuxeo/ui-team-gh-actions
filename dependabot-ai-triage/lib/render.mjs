@@ -382,7 +382,11 @@ function attentionLines(outcome) {
     ...outcome.ambiguous.map((item) => `Ambiguous: ${item.id} is recorded on ${item.tickets.join(', ')}`),
     ...outcome.cleared
       .filter((item) => item.isNew)
-      .map((item) => `Alert closed on GitHub: ${item.id} (${item.state}) · ${item.tickets.join(', ')}`),
+      .map((item) =>
+        item.state === 'withdrawn'
+          ? `Alert withdrawn by GitHub (advisory retracted): ${item.id} · ${item.tickets.join(', ')}`
+          : `Alert closed on GitHub: ${item.id} (${item.state}) · ${item.tickets.join(', ')}`,
+      ),
     ...outcome.warnings.map((warning) => `Note: ${warning.message}`),
     ...outcome.actions
       .filter((action) => action.status === 'failed' || action.status === 'uncertain')

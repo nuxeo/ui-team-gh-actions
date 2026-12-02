@@ -571,6 +571,8 @@ async function collectRepositories(github, config, failures) {
 
 const LOOKUP_BATCH = 10;
 const CLOSED_STATES = new Set(['fixed', 'dismissed', 'auto_dismissed']);
+// GitHub answers 410 Gone for an alert whose advisory it withdrew: the alert no longer exists, so it is closed too.
+const WITHDRAWN = 'withdrawn';
 
 async function clearedBatch(github, batch, warnings) {
   const lookups = await Promise.allSettled(
@@ -584,6 +586,9 @@ async function clearedBatch(github, batch, warnings) {
       if (lookup.status === 'fulfilled') {
         // An alert can reopen between the open-alert scan and this lookup; only a confirmed closure counts.
         return CLOSED_STATES.has(lookup.value.state) ? lookup.value : null;
+      }
+      if (lookup.reason?.status === 410) {
+        return { ...batch[index], state: WITHDRAWN };
       }
       warnings.push(`State of ${batch[index].id} unavailable: ${lookup.reason.message}`);
       return null;

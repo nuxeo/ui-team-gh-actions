@@ -55,7 +55,8 @@ only counts. Everything else is in Jira:
 - **Control issue** (`controlIssue` in the config, currently WEBUI-2435, security level _Internal_, label
   `dependabot-ai-triage-control`). Holds the run lock, checkpoint and action journal as hidden issue properties
   (`dependabot-ai-triage-state`, `dependabot-ai-triage-journal`, `dependabot-ai-triage-cleared` plus its numbered
-  shards for alerts already reported as closed, and one `dependabot-ai-triage-teams-card-<runId>` per run until its
+  shards for alerts already reported as closed (fixed, dismissed, or withdrawn: GitHub answers HTTP 410 for an alert
+  whose advisory it retracted, and that alert is reported once as withdrawn), and one `dependabot-ai-triage-teams-card-<runId>` per run until its
   Teams delivery succeeds). Closure history is kept exactly, as per-repository ranges split across as many
   properties as needed; every property stays under Jira's 32 KB limit. A short private report comment is added only when
   a run proposes or makes a change, needs review, fails, or has more open Critical/High tickets than the Teams card

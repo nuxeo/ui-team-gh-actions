@@ -407,6 +407,23 @@ test('a clean week posts no report comment; changes, problems and newly closed a
   assert.equal(reportNeeded(reportOutcome({ groups: [{ ...createGroup(), action: 'proposed create' }] })), true);
 });
 
+test('the report names a withdrawn advisory as withdrawn, not as a failed lookup', () => {
+  const report = JSON.stringify(
+    runReport(
+      reportOutcome({
+        cleared: [
+          { id: `${EL}#295`, state: 'withdrawn', tickets: ['LIB-2'], isNew: true },
+          { id: `${WEB}#14`, state: 'fixed', tickets: ['APP-31'], isNew: true },
+        ],
+      }),
+      config,
+    ),
+  );
+  assert.match(report, new RegExp(`Alert withdrawn by GitHub \\(advisory retracted\\): ${EL}#295 · LIB-2`));
+  assert.match(report, new RegExp(`Alert closed on GitHub: ${WEB}#14 \\(fixed\\) · APP-31`));
+  assert.doesNotMatch(report, /unavailable/);
+});
+
 test('the report is short: one line per adopted ticket, detail only for new or extended scope', () => {
   const groups = bootstrapPlan().groups.map((item) => {
     return { ...item, ticketKey: item.ticket, action: `proposed ${item.operation}` };
