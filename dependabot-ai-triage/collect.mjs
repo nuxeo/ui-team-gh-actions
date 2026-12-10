@@ -108,14 +108,12 @@ async function verifyProject(jira, config, repo) {
     }
   }
   const category = config.defectCategory;
-  if (category) {
-    const option = (byId(category.field)?.allowedValues ?? []).find((item) => item.id === category.optionId);
-    if (option?.value !== category.value) {
-      problems.push(
-        `${repo.project}: ${category.field} option ${category.optionId} is not "${category.value}" on the create ` +
-          'screen; update configuration.',
-      );
-    }
+  const option = (byId(category.field)?.allowedValues ?? []).find((item) => item.id === category.optionId);
+  if (option?.value !== category.value) {
+    problems.push(
+      `${repo.project}: ${category.field} option ${category.optionId} is not "${category.value}" on the create ` +
+        'screen; update configuration.',
+    );
   }
   const components = (byId('components')?.allowedValues ?? []).map((option) => option.name);
   if (repo.component && !components.includes(repo.component)) {
