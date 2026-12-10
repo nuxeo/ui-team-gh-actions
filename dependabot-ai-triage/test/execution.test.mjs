@@ -17,6 +17,7 @@ test('create: builds the ticket itself, records ownership and verifies severity 
   assert.equal(created.project.key, 'LIB');
   assert.equal(created.parent.key, 'EPIC-1');
   assert.equal(created[config.severityField].id, '15790');
+  assert.deepEqual(created.customfield_11548, [{ id: '12690' }]);
   assert.ok(created.labels.includes(OWNED_LABEL) && created.labels.includes('2026_Q4'));
   assert.ok(created.summary.startsWith('[Security]'));
   const property = jira.issues.get(report.ticketKey).properties[OWNERSHIP_PROPERTY];

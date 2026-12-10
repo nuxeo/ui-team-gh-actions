@@ -934,7 +934,12 @@ test('a ticket started after validation is not put On Hold, and its ownership is
   assert.equal(jira.issues.get('APP-31').properties[OWNERSHIP_PROPERTY], undefined);
 });
 
-async function collectWith({ level, publicReadable, priorities = ['Highest', 'High', 'Medium', 'Low', 'Lowest'] }) {
+async function collectWith({
+  level,
+  publicReadable,
+  priorities = ['Highest', 'High', 'Medium', 'Low', 'Lowest'],
+  categories = [{ id: '12690', value: 'Security Vulnerability' }],
+}) {
   const work = mkdtempSync(path.join(tmpdir(), 'dat-collect-'));
   const option = (value, id) => {
     return { value, id };
@@ -955,6 +960,7 @@ async function collectWith({ level, publicReadable, priorities = ['Highest', 'Hi
           ],
         },
         { fieldId: 'components', allowedValues: [{ name: 'Web UI' }, { name: 'CI/CD' }] },
+        { fieldId: 'customfield_11548', allowedValues: categories },
         {
           fieldId: 'priority',
           allowedValues: priorities.map((name) => {
@@ -2033,6 +2039,22 @@ test('apply() without an injected client calls Jira through jiraApiBase', async 
   const jira = calls.filter((call) => call.authenticated && call.url.includes('/rest/api/3/'));
   assert.ok(jira.length > 0);
   assert.ok(jira.every((call) => call.url.startsWith(`${gateway}/rest/api/3/`)));
+});
+
+test('the Defect Category option must be on both create screens, and its configuration must be complete', async () => {
+  const missing = await collectWith({ level: '11176', publicReadable: false, categories: [] });
+  assert.equal(missing.lockAcquired, false);
+  assert.match(missing.failures.join(), /customfield_11548 option 12690 is not "Security Vulnerability"/);
+  const renamed = await collectWith({
+    level: '11176',
+    publicReadable: false,
+    categories: [{ id: '12690', value: 'Security' }],
+  });
+  assert.equal(renamed.lockAcquired, false);
+  const raw = JSON.parse(readFileSync(CONFIG_FILE, 'utf8'));
+  const file = path.join(mkdtempSync(path.join(tmpdir(), 'dat-config-')), 'config.json');
+  writeFileSync(file, JSON.stringify({ ...raw, defectCategory: { field: 'Defect Category', optionId: '12690' } }));
+  assert.throws(() => loadConfig(file, {}), /defectCategory/);
 });
 
 test('a priority mapping outside the configured order is rejected', () => {
