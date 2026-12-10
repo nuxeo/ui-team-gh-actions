@@ -486,6 +486,7 @@ export class Executor {
       label,
     ];
     const priority = this.config.priorityBySeverity?.[group.severity];
+    const category = this.config.defectCategory;
     return {
       project: { key: repo.project },
       issuetype: { id: this.config.issueTypeId },
@@ -501,6 +502,7 @@ export class Executor {
       }),
       labels: [...new Set(labels)],
       [this.config.severityField]: { id: this.config.severityOptions[group.severity] },
+      ...(category ? { [category.field]: [{ id: category.optionId }] } : {}),
       ...(repo.component ? { components: [{ name: repo.component }] } : {}),
       ...(priority ? { priority: { name: priority } } : {}),
     };

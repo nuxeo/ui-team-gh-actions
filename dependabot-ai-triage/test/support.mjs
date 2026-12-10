@@ -10,6 +10,7 @@ export const config = {
   issueTypeId: '10004',
   severityField: 'customfield_12201',
   severityOptions: { critical: '13603', high: '15789', medium: '15790', low: '15791' },
+  defectCategory: { field: 'customfield_11548', optionId: '12690', value: 'Security Vulnerability' },
   holdStatus: 'On Hold',
   linkType: 'Relates',
   labels: ['Security', 'dependabot'],

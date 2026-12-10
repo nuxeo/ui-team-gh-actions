@@ -7,6 +7,7 @@
   "issueTypeId": "10004",
   "severityField": "customfield_12201",
   "severityOptions": { "critical": "13603", "high": "15789", "medium": "15790", "low": "15791" },
+  "defectCategory": { "field": "customfield_11548", "optionId": "12690", "value": "Security Vulnerability" },
   "priorityBySeverity": { "critical": "High", "high": "High", "medium": "Medium", "low": "Low" },
   "priorityOrder": ["Lowest", "Low", "Medium", "High", "Highest"],
   "holdStatus": "On Hold",
