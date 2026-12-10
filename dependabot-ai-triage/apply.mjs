@@ -502,7 +502,7 @@ export class Executor {
       }),
       labels: [...new Set(labels)],
       [this.config.severityField]: { id: this.config.severityOptions[group.severity] },
-      ...(category ? { [category.field]: [{ id: category.optionId }] } : {}),
+      [category.field]: [{ id: category.optionId }],
       ...(repo.component ? { components: [{ name: repo.component }] } : {}),
       ...(priority ? { priority: { name: priority } } : {}),
     };

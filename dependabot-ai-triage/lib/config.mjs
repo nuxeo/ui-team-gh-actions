@@ -43,11 +43,9 @@ function validate(raw) {
   if (raw.jiraApiBase !== undefined && !isPlainHttpsBase(raw.jiraApiBase)) {
     throw new Error('"jiraApiBase" must be an https URL with no query, fragment, credentials or trailing slash.');
   }
+  // Required: a CVE ticket must never be created without its Defect Category.
   const category = raw.defectCategory;
-  if (
-    category !== undefined &&
-    !(/^customfield_\d+$/.test(category?.field ?? '') && /^\d+$/.test(category?.optionId ?? '') && category?.value)
-  ) {
+  if (!(/^customfield_\d+$/.test(category?.field ?? '') && /^\d+$/.test(category?.optionId ?? '') && category?.value)) {
     throw new Error('"defectCategory" needs a customfield_* "field", a numeric "optionId" and its "value".');
   }
   if (!Array.isArray(raw.repositories) || !raw.repositories.length) {

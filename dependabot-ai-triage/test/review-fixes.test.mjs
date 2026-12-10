@@ -2055,6 +2055,10 @@ test('the Defect Category option must be on both create screens, and its configu
   const file = path.join(mkdtempSync(path.join(tmpdir(), 'dat-config-')), 'config.json');
   writeFileSync(file, JSON.stringify({ ...raw, defectCategory: { field: 'Defect Category', optionId: '12690' } }));
   assert.throws(() => loadConfig(file, {}), /defectCategory/);
+  const { defectCategory, ...withoutCategory } = raw;
+  assert.ok(defectCategory);
+  writeFileSync(file, JSON.stringify(withoutCategory));
+  assert.throws(() => loadConfig(file, {}), /defectCategory/);
 });
 
 test('a priority mapping outside the configured order is rejected', () => {
